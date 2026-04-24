@@ -1,8 +1,35 @@
 from typing import Optional
-from datetime import datetime
 
-import pandas as pd
+
 import functools
+import pandas as pd
+
+
+
+def save_report(file_name: str = "expense_report_by_category.json"):
+    """
+    Декоратор для сохранения результата функции-отчета в JSON файл.
+
+    Если file_name не передан, создается имя по умолчанию.
+    """
+
+    # функция-декоратор, которая принимает функцию результат которой сохраним
+    def decorator(func):
+
+        # Сохраняет метаданные из оригинальной функции.
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            # выполняем переданную функцию и сохраняем в переменную результат.
+            result = func(*args, **kwargs)
+            # записываем результат в json файл.
+            result.to_json(path_or_buf=file_name,
+                           orient="records",
+                           indent=4,
+                           date_format='iso',
+                           force_ascii=False)
+            return result
+        return wrapper
+    return decorator
 
 
 def spending_by_category(transactions: pd.DataFrame,
@@ -20,19 +47,28 @@ def spending_by_category(transactions: pd.DataFrame,
         pd.DataFrame: траты по заданной категории за последние три месяца (от переданной даты или текущей)
     """
 
+    # копируем исходный датафрейм, чтобы не затрагивать его
     copy_dataframe = transactions.copy()
+
+    # преобразуем строки из колонки "Дата платежа" в формат даты-времени
+    # и указываем, что день идет первым
     copy_dataframe['Дата платежа'] = pd.to_datetime(copy_dataframe['Дата платежа'], dayfirst=True)
 
+    # определяем начальную и конечную даты фильтрации
+    # start_date берет дату за 3 месяца от конца
     end_date = pd.to_datetime(date) if date else pd.Timestamp.today()
     start_date = end_date - pd.DateOffset(months=3)
 
-    filter = ((copy_dataframe['Категория'] == category) &
+    # создаем фильтр по категории и датам начала и конца
+    dataframe_filter = ((copy_dataframe['Категория'] == category) &
               (copy_dataframe['Дата платежа'] >= start_date) &
               (copy_dataframe['Дата платежа'] <= end_date))
 
-    result = copy_dataframe.loc[filter].reset_index(drop=True)
+    # применяем фильтр и оставляем только нужные значения
+    filtered_result = copy_dataframe.loc[dataframe_filter].reset_index(drop=True)
 
-    return result
+    # возвращаем итоговый датафрейм
+    return filtered_result
 
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -40,6 +76,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 full_path = BASE_DIR / "data" / "operations.xlsx"
 
 transactions = pd.read_excel(full_path)
+
+@save_report()  # имя по умолчанию
+def report_food(transactions):
+    return spending_by_category(transactions, category="Супермаркеты", date="10.12.2021")
+
+df_report = report_food(transactions)
+print(df_report.head())
 
 print(transactions.head())
 
