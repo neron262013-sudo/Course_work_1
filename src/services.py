@@ -88,5 +88,5 @@ def favorable_cashback(data: list[dict], year: int, month: int) -> str:
     return json.dumps(sorted_result, ensure_ascii=False, indent=4)
 
 
-data = user_data("operations.xlsx")
-print(favorable_cashback(data, 2020, 9))
+# data = user_data("operations.xlsx")
+# print(favorable_cashback(data, 2020, 9))
