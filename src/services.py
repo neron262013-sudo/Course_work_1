@@ -1,6 +1,7 @@
 import json
 import logging
 from pathlib import Path
+
 import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -42,11 +43,11 @@ def user_data(data_file: str) -> list[dict]:
 
     # Заполняем пустые категории значением по умолчанию
     transactions_data["Категория"] = transactions_data["Категория"].fillna("Неизвестно")
-    logger.info(f"Данные преобразованы в список словарей")
+    logger.info("Данные преобразованы в список словарей")
 
     # Преобразуем в список словарей и возвращаем результат
     logger.info("Файл прочитан. Конец работы функции user_data")
-    return transactions_data.to_dict(orient='records')
+    return transactions_data.to_dict(orient="records")
 
 
 def favorable_cashback(data: list[dict], year: int, month: int) -> str:
@@ -65,17 +66,11 @@ def favorable_cashback(data: list[dict], year: int, month: int) -> str:
     logger.info("Начало работы функции favorable_cashback")
 
     # Фильтрация по году и месяцу
-    filtered = filter(
-        lambda t: t["Дата платежа"].year == year and t["Дата платежа"].month == month,
-        data
-    )
+    filtered = filter(lambda t: t["Дата платежа"].year == year and t["Дата платежа"].month == month, data)
     logger.info(f"Транзакции отфильтрованы по году={year} и месяцу={month}")
 
     # Берем категорию и кешбэк
-    mapped = map(
-        lambda t: (t["Категория"], t["Кэшбэк"]),
-        filtered
-    )
+    mapped = map(lambda t: (t["Категория"], t["Кэшбэк"]), filtered)
     logger.info("Транзакции преобразованы в (категория, кешбэк)")
 
     # Суммируем кэшбэк по категориям
@@ -89,7 +84,7 @@ def favorable_cashback(data: list[dict], year: int, month: int) -> str:
         sorted(
             ((category, cashback) for category, cashback in result.items() if cashback > 0),
             key=lambda item: item[1],
-            reverse=True
+            reverse=True,
         )
     )
     logger.info("Результат отсортирован и отфильтрован по положительным значениям")
@@ -98,6 +93,3 @@ def favorable_cashback(data: list[dict], year: int, month: int) -> str:
     logger.info("Работа функции успешна. Конец работы функции favorable_cashback")
     return json.dumps(sorted_result, ensure_ascii=False, indent=4)
 
-
-# data = user_data("operations.xlsx")
-# print(favorable_cashback(data, 2019, 9))
