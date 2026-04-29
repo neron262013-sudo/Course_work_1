@@ -65,27 +65,37 @@ def spending_by_category(transactions: pd.DataFrame,
               (copy_dataframe['Дата платежа'] <= end_date))
 
     # применяем фильтр и оставляем только нужные значения
-    filtered_result = copy_dataframe.loc[dataframe_filter].reset_index(drop=True)
+    filtered_result = copy_dataframe.loc[dataframe_filter]
+
+    # группируем траты по дате и считаем сумму за каждый день
+    result = (
+        filtered_result
+        .groupby(filtered_result["Дата платежа"].dt.date)["Сумма платежа"]
+        .sum()
+        .reset_index()
+    )
+
+    result.columns = ["date", "amount"]
 
     # возвращаем итоговый датафрейм
-    return filtered_result
+    return result
 
-from pathlib import Path
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-full_path = BASE_DIR / "data" / "operations.xlsx"
-
-transactions = pd.read_excel(full_path)
-
-@save_report()  # имя по умолчанию
-def report_food(transactions):
-    return spending_by_category(transactions, category="Супермаркеты", date="10.12.2021")
-
-df_report = report_food(transactions)
-print(df_report.head())
-
-print(transactions.head())
-
-result = spending_by_category(transactions, category='Супермаркеты', date="10.12.2021")
-
-print(result)
+# from pathlib import Path
+# BASE_DIR = Path(__file__).resolve().parent.parent
+#
+# full_path = BASE_DIR / "data" / "operations.xlsx"
+#
+# transactions = pd.read_excel(full_path)
+#
+# @save_report()  # имя по умолчанию
+# def report_food(transactions):
+#     return spending_by_category(transactions, category="Супермаркеты", date="10.12.2021")
+#
+# df_report = report_food(transactions)
+# print(df_report.head())
+#
+# print(transactions.head())
+#
+# result = spending_by_category(transactions, category='Супермаркеты', date="10.12.2021")
+#
+# print(result)
