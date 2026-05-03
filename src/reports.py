@@ -1,7 +1,12 @@
 import functools
 from typing import Optional
+from pathlib import Path
 
 import pandas as pd
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+REPORTS_DIR = BASE_DIR / "reports"
 
 
 def save_report(file_name: str = "expense_report_by_category.json"):
@@ -18,8 +23,9 @@ def save_report(file_name: str = "expense_report_by_category.json"):
         def wrapper(*args, **kwargs):
             # выполняем переданную функцию и сохраняем в переменную результат.
             result = func(*args, **kwargs)
+            file_path = REPORTS_DIR / file_name
             # записываем результат в json файл.
-            result.to_json(path_or_buf=file_name, orient="records", indent=4, date_format="iso", force_ascii=False)
+            result.to_json(path_or_buf=file_path, orient="records", indent=4, date_format="iso", force_ascii=False)
             return result
 
         return wrapper
