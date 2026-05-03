@@ -8,6 +8,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 REPORTS_DIR = BASE_DIR / "reports"
 
 
+REPORTS_DIR.mkdir(exist_ok=True)
+
+
 def save_report(file_name: str = "expense_report_by_category.json"):
     """
     Декоратор для сохранения результата функции-отчета в JSON файл.

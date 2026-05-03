@@ -14,8 +14,8 @@ def main():
     data = user_data("operations.xlsx")
     df = pd.DataFrame(data)
 
-    print("Главная страница")
     main_page = get_main_page_data("2019-09-20 12:00:00")
+    print("Главная страница")
     print(main_page)
     print()
 
