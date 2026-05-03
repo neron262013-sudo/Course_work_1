@@ -92,4 +92,3 @@ def favorable_cashback(data: list[dict], year: int, month: int) -> str:
     # Возвращаем json c суммами кэшбэка по категориям
     logger.info("Работа функции успешна. Конец работы функции favorable_cashback")
     return json.dumps(sorted_result, ensure_ascii=False, indent=4)
-

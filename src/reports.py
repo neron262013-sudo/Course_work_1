@@ -1,9 +1,8 @@
 import functools
-from typing import Optional
 from pathlib import Path
+from typing import Optional
 
 import pandas as pd
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPORTS_DIR = BASE_DIR / "reports"
@@ -75,4 +74,3 @@ def spending_by_category(transactions: pd.DataFrame, category: str, date: Option
 
     # возвращаем итоговый датафрейм
     return result
-

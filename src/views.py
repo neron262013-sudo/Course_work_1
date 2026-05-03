@@ -1,9 +1,8 @@
 import json
 
-from src.utils import (load_user_settings, get_greeting, cards_summary, top_5_transactions,
-                   get_currency_rate, get_stock_prices)
 from src.services import user_data
-
+from src.utils import (cards_summary, get_currency_rate, get_greeting, get_stock_prices, load_user_settings,
+                       top_5_transactions)
 
 all_user_data = user_data("operations.xlsx")
 
@@ -36,4 +35,3 @@ def get_main_page_data(date_str: str) -> str:
 
     # Возвращаем в JSON
     return json.dumps(result_data, ensure_ascii=False, indent=2)
-
